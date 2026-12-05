@@ -1,0 +1,23 @@
+#!/usr/bin/env sh
+# Lightweight Maven launcher. Uses installed Maven when available; otherwise downloads Maven 3.9.9.
+set -eu
+if command -v mvn >/dev/null 2>&1; then
+  exec mvn "$@"
+fi
+MAVEN_VERSION="3.9.9"
+BASE_DIR="${MAVEN_USER_HOME:-$HOME/.m2}/wrapper/dists/apache-maven-${MAVEN_VERSION}"
+MAVEN_HOME="${BASE_DIR}/apache-maven-${MAVEN_VERSION}"
+if [ ! -x "${MAVEN_HOME}/bin/mvn" ]; then
+  mkdir -p "${BASE_DIR}"
+  ARCHIVE="${BASE_DIR}/apache-maven-${MAVEN_VERSION}-bin.tar.gz"
+  if command -v curl >/dev/null 2>&1; then
+    curl -fL "https://archive.apache.org/dist/maven/maven-3/${MAVEN_VERSION}/binaries/apache-maven-${MAVEN_VERSION}-bin.tar.gz" -o "${ARCHIVE}"
+  elif command -v wget >/dev/null 2>&1; then
+    wget -O "${ARCHIVE}" "https://archive.apache.org/dist/maven/maven-3/${MAVEN_VERSION}/binaries/apache-maven-${MAVEN_VERSION}-bin.tar.gz"
+  else
+    echo "Install Maven 3.9+ or install curl/wget to let this script download it." >&2
+    exit 1
+  fi
+  tar -xzf "${ARCHIVE}" -C "${BASE_DIR}"
+fi
+exec "${MAVEN_HOME}/bin/mvn" "$@"

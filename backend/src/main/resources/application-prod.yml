@@ -1,0 +1,9 @@
+# Production profile intentionally requires explicit secrets and email allow-lists.
+app:
+  jwt:
+    secret: ${JWT_SECRET}
+  google:
+    client-id: ${GOOGLE_CLIENT_ID}
+  auth:
+    admin-emails: ${ADMIN_EMAILS}
+    user-emails: ${USER_EMAILS}
